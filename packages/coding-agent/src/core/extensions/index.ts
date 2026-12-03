@@ -87,6 +87,7 @@ export type {
 	ExtensionFactory,
 	ExtensionFlag,
 	ExtensionHandler,
+	ExtensionImporter,
 	ExtensionMode,
 	// Runtime
 	ExtensionRuntime,

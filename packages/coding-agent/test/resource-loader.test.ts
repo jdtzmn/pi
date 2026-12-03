@@ -354,6 +354,48 @@ Project skill`,
 			expect(extensionsResult.extensions[0].path).toBe(join(cwd, ".pi", "extensions", "shared.ts"));
 		});
 
+		it("should load extension files through importExtension when provided", async () => {
+			const extensionsDir = join(cwd, ".pi", "extensions");
+			mkdirSync(extensionsDir, { recursive: true });
+			const extensionPath = join(extensionsDir, "custom.ts");
+			writeFileSync(extensionPath, "export default function() { throw new Error('default import used'); }");
+
+			const imported: string[] = [];
+			const loader = new DefaultResourceLoader({
+				cwd,
+				agentDir,
+				importExtension: async (resolvedPath, context) => {
+					imported.push(resolvedPath);
+					expect(context.cwd).toBe(cwd);
+					return (pi) => {
+						pi.registerCommand("imported", { description: "imported", handler: async () => {} });
+					};
+				},
+			});
+			await loader.reload();
+
+			const extensionsResult = loader.getExtensions();
+			expect(imported).toEqual([extensionPath]);
+			expect(extensionsResult.errors).toEqual([]);
+			expect(extensionsResult.extensions).toHaveLength(1);
+			expect(extensionsResult.extensions[0].path).toBe(extensionPath);
+			expect(extensionsResult.extensions[0].commands.has("imported")).toBe(true);
+		});
+
+		it("should report a missing factory from importExtension as a load error", async () => {
+			const extensionsDir = join(cwd, ".pi", "extensions");
+			mkdirSync(extensionsDir, { recursive: true });
+			writeFileSync(join(extensionsDir, "empty.ts"), "export default function() {}");
+
+			const loader = new DefaultResourceLoader({ cwd, agentDir, importExtension: async () => undefined });
+			await loader.reload();
+
+			const extensionsResult = loader.getExtensions();
+			expect(extensionsResult.extensions).toEqual([]);
+			expect(extensionsResult.errors).toHaveLength(1);
+			expect(extensionsResult.errors[0].error).toContain("Extension does not export a valid factory function");
+		});
+
 		it("should load user extensions before trust and reuse them after trust resolves", async () => {
 			const userExtDir = join(agentDir, "extensions");
 			const projectExtDir = join(cwd, ".pi", "extensions");

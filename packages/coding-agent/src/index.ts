@@ -105,6 +105,7 @@ export type {
 	ExtensionFactory,
 	ExtensionFlag,
 	ExtensionHandler,
+	ExtensionImporter,
 	ExtensionRuntime,
 	ExtensionShortcut,
 	ExtensionToolContext,

@@ -2101,6 +2101,16 @@ export type ProviderModelConfig = ProviderChatModelConfig | ProviderImageModelCo
 /** Extension factory function type. Supports both sync and async initialization. */
 export type ExtensionFactory = (pi: ExtensionAPI) => void | Promise<void>;
 
+/**
+ * Turns a resolved extension file path into its factory, replacing the default jiti import. Hosts
+ * that run several sessions in one process use it to give each session its own module instances.
+ * Returning `undefined` reports "Extension does not export a valid factory function" for the path.
+ */
+export type ExtensionImporter = (
+	resolvedPath: string,
+	context: { cwd: string },
+) => Promise<ExtensionFactory | undefined>;
+
 export type InlineExtension =
 	| ExtensionFactory
 	| {
